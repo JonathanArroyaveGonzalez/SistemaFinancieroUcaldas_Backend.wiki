@@ -1,33 +1,33 @@
-# ?? Sistema de Autenticaci�n y Seguridad SAPFIAI
+# ?? Sistema de Autenticación y Seguridad SAPFIAI
 
 ## ?? Tabla de Contenidos
 
 1. [Arquitectura General](#-arquitectura-general)
-2. [Diagrama de Entidad-Relaci�n](#-diagrama-de-entidad-relaci�n)
-3. [Endpoints de Autenticaci�n](#-endpoints-de-autenticaci�n)
+2. [Diagrama de Entidad-Relación](#-diagrama-de-entidad-relación)
+3. [Endpoints de Autenticación](#-endpoints-de-autenticación)
 4. [Endpoints de Seguridad (Admin)](#-endpoints-de-seguridad-admin)
 5. [Flujo Completo de Login](#-flujo-completo-de-login)
 6. [Flujo de Refresh Token](#-flujo-de-refresh-token)
-7. [Protecci�n Anti Fuerza Bruta](#-protecci�n-anti-fuerza-bruta)
+7. [Protección Anti Fuerza Bruta](#-protección-anti-fuerza-bruta)
 8. [Entidades de Base de Datos](#-entidades-de-base-de-datos)
 9. [Servicios Implementados](#-servicios-implementados)
-10. [Configuraci�n](#-configuraci�n)
+10. [Configuración](#-configuración)
 11. [Ejemplos de Uso con cURL](#-ejemplos-de-uso-con-curl)
 
 ---
 
 ## ??? Arquitectura General
 
-El sistema sigue la arquitectura **Clean Architecture** con patr�n **CQRS** usando **MediatR**:
+El sistema sigue la arquitectura **Clean Architecture** con patrón **CQRS** usando **MediatR**:
 
 ```mermaid
 graph TB
-    subgraph "Capa de Presentaci�n"
+    subgraph "Capa de Presentación"
         A[Web API - Endpoints]
         B[Middleware IpBlocking]
     end
     
-    subgraph "Capa de Aplicaci�n"
+    subgraph "Capa de Aplicación"
         C[Commands/Queries]
         D[Handlers]
         E[Interfaces]
@@ -64,7 +64,7 @@ graph TB
 
 ---
 
-## ?? Diagrama de Entidad-Relaci�n
+## ?? Diagrama de Entidad-Relación
 
 ```mermaid
 erDiagram
@@ -157,23 +157,23 @@ erDiagram
 
 ---
 
-## ?? Endpoints de Autenticaci�n
+## ?? Endpoints de Autenticación
 
 ### Base URL: `/api/Authentication`
 
-| M�todo | Endpoint | Descripci�n | Auth Requerida |
+| Método | Endpoint | Descripción | Auth Requerida |
 |--------|----------|-------------|----------------|
 | `POST` | `/register` | Registro de nuevo usuario | ? No |
-| `POST` | `/login` | Inicio de sesi�n | ? No |
-| `POST` | `/verify-2fa` | Verificar c�digo 2FA | ? No |
+| `POST` | `/login` | Inicio de sesión | ? No |
+| `POST` | `/verify-2fa` | Verificar código 2FA | ? No |
 | `POST` | `/refresh-token` | Renovar access token | ? No |
-| `POST` | `/logout` | Cerrar sesi�n (revoca refresh tokens) | ? S� |
-| `POST` | `/revoke-token` | Revocar refresh token espec�fico | ? S� |
-| `POST` | `/forgot-password` | Solicitar reset de contrase�a | ? No |
-| `POST` | `/reset-password` | Restablecer contrase�a | ? No |
-| `POST` | `/enable-2fa` | Habilitar autenticaci�n 2FA | ? S� |
-| `GET` | `/audit-logs` | Obtener logs de auditor�a (admin) | ? Admin |
-| `GET` | `/audit-logs/user/{userId}` | Logs de un usuario espec�fico | ? S� |
+| `POST` | `/logout` | Cerrar sesión (revoca refresh tokens) | ? Sí |
+| `POST` | `/revoke-token` | Revocar refresh token específico | ? Sí |
+| `POST` | `/forgot-password` | Solicitar reset de contraseña | ? No |
+| `POST` | `/reset-password` | Restablecer contraseña | ? No |
+| `POST` | `/enable-2fa` | Habilitar autenticación 2FA | ? Sí |
+| `GET` | `/audit-logs` | Obtener logs de auditoría (admin) | ? Admin |
+| `GET` | `/audit-logs/user/{userId}` | Logs de un usuario específico | ? Sí |
 
 ---
 
@@ -181,7 +181,7 @@ erDiagram
 
 ### Base URL: `/api/Security`
 
-| M�todo | Endpoint | Descripci�n | Auth Requerida |
+| Método | Endpoint | Descripción | Auth Requerida |
 |--------|----------|-------------|----------------|
 | `GET` | `/blocked-ips` | Listar IPs bloqueadas | ? Admin |
 | `POST` | `/block-ip` | Bloquear una IP manualmente | ? Admin |
@@ -222,7 +222,7 @@ sequenceDiagram
     
     Note over API,AUTH: 3. Verificar credenciales
     API->>AUTH: VerifyCredentialsAsync(email, password)
-    AUTH->>DB: Verificar hash de contrase�a
+    AUTH->>DB: Verificar hash de contraseña
     AUTH-->>API: {isValid: true, userId, email}
     
     Note over API,AL: 4. Verificar cuenta no bloqueada
@@ -239,7 +239,7 @@ sequenceDiagram
     API->>JWT: GenerateToken(userId, requires2FA: true)
     JWT-->>API: tempToken
     
-    Note over API,2FA: 7. Enviar c�digo 2FA
+    Note over API,2FA: 7. Enviar código 2FA
     API->>2FA: GenerateAndSendTwoFactorCodeAsync(userId)
     2FA->>DB: UPDATE TwoFactorCode
     2FA->>Email: SendTwoFactorCodeAsync(email, code)
@@ -249,16 +249,16 @@ sequenceDiagram
     API->>LA: RecordAttemptAsync(email, ip, true)
     LA->>DB: INSERT INTO LoginAttempts
     
-    Note over API,AUDIT: 9. Auditar acci�n
+    Note over API,AUDIT: 9. Auditar acción
     API->>AUDIT: LogActionAsync("LOGIN_PENDING_2FA")
     AUDIT->>DB: INSERT INTO AuditLogs
     
     API-->>C: {success: true, token: tempToken, requires2FA: true}
     
-    Note over C,API: Usuario ingresa c�digo 2FA
+    Note over C,API: Usuario ingresa código 2FA
     C->>API: POST /verify-2fa {code, token}
     
-    Note over API,2FA: 10. Validar c�digo 2FA
+    Note over API,2FA: 10. Validar código 2FA
     API->>2FA: ValidateTwoFactorCodeAsync(userId, code)
     2FA->>DB: SELECT TwoFactorCode, Expiration
     2FA-->>API: true
@@ -328,31 +328,31 @@ sequenceDiagram
 
 ---
 
-## ??? Protecci�n Anti Fuerza Bruta
+## ??? Protección Anti Fuerza Bruta
 
-### M�ltiples Capas de Seguridad
+### Múltiples Capas de Seguridad
 
 ```mermaid
 graph TD
     A[Intento de Login] --> B{IP Bloqueada?}
-    B -->|S�| C[HTTP 403 - Acceso Denegado]
+    B -->|Sí| C[HTTP 403 - Acceso Denegado]
     B -->|No| D{Rate Limit IP?}
     D -->|>5 intentos en 15min| E[Rechazar - Demasiados intentos]
     D -->|OK| F{Verificar Credenciales}
-    F -->|Inv�lidas| G[Incrementar Contador]
-    F -->|V�lidas| H{Cuenta Bloqueada?}
+    F -->|Inválidas| G[Incrementar Contador]
+    F -->|Válidas| H{Cuenta Bloqueada?}
     G --> I{>10 intentos en 1h?}
-    I -->|S�| J[Bloquear IP 24h]
+    I -->|Sí| J[Bloquear IP 24h]
     I -->|No| K{>5 intentos fallidos?}
-    K -->|S�| L[Bloquear cuenta 15min]
+    K -->|Sí| L[Bloquear cuenta 15min]
     K -->|No| E
-    H -->|S�| M[Rechazar - Cuenta bloqueada]
+    H -->|Sí| M[Rechazar - Cuenta bloqueada]
     H -->|No| N[Login Exitoso]
     N --> O[Resetear Contadores]
     O --> P[Generar Tokens]
 ```
 
-### Configuraci�n de Seguridad
+### Configuración de Seguridad
 
 ```json
 {
@@ -386,43 +386,43 @@ graph TD
 
 ### RefreshToken
 
-| Campo | Tipo | Descripci�n |
+| Campo | Tipo | Descripción |
 |-------|------|-------------|
 | `Id` | int | PK, Identity |
-| `Token` | string(500) | Token �nico (base64) |
+| `Token` | string(500) | Token único (base64) |
 | `UserId` | string(450) | FK a AspNetUsers |
-| `ExpiryDate` | datetime | Fecha de expiraci�n |
-| `CreatedDate` | datetime | Fecha de creaci�n |
+| `ExpiryDate` | datetime | Fecha de expiración |
+| `CreatedDate` | datetime | Fecha de creación |
 | `IsRevoked` | bool | Si fue revocado |
-| `RevokedDate` | datetime? | Cu�ndo fue revocado |
-| `ReplacedByToken` | string(500)? | Token que lo reemplaz� |
-| `CreatedByIp` | string(45)? | IP de creaci�n |
-| `RevokedByIp` | string(45)? | IP de revocaci�n |
-| `ReasonRevoked` | string(500)? | Raz�n de revocaci�n |
+| `RevokedDate` | datetime? | Cuándo fue revocado |
+| `ReplacedByToken` | string(500)? | Token que lo reemplazó |
+| `CreatedByIp` | string(45)? | IP de creación |
+| `RevokedByIp` | string(45)? | IP de revocación |
+| `ReasonRevoked` | string(500)? | Razón de revocación |
 
 ### IpBlackList
 
-| Campo | Tipo | Descripci�n |
+| Campo | Tipo | Descripción |
 |-------|------|-------------|
 | `Id` | int | PK, Identity |
-| `IpAddress` | string(45) | Direcci�n IP |
-| `Reason` | string(500) | Raz�n del bloqueo |
-| `BlockedDate` | datetime | Cu�ndo se bloque� |
-| `ExpiryDate` | datetime? | Cu�ndo expira (null = permanente) |
-| `BlockedBy` | string(450)? | Qui�n bloque� |
+| `IpAddress` | string(45) | Dirección IP |
+| `Reason` | string(500) | Razón del bloqueo |
+| `BlockedDate` | datetime | Cuándo se bloqueó |
+| `ExpiryDate` | datetime? | Cuándo expira (null = permanente) |
+| `BlockedBy` | string(450)? | Quién bloqueó |
 | `Notes` | string(1000)? | Notas adicionales |
 | `BlackListReason` | enum | ManualBlock, TooManyAttempts, SuspiciousActivity, ReportedAbuse |
 
 ### LoginAttempt
 
-| Campo | Tipo | Descripci�n |
+| Campo | Tipo | Descripción |
 |-------|------|-------------|
 | `Id` | int | PK, Identity |
 | `Email` | string(256) | Email del intento |
 | `IpAddress` | string(45) | IP del intento |
-| `AttemptDate` | datetime | Cu�ndo ocurri� |
+| `AttemptDate` | datetime | Cuándo ocurrió |
 | `WasSuccessful` | bool | Si fue exitoso |
-| `FailureReason` | string(500)? | Raz�n del fallo |
+| `FailureReason` | string(500)? | Razón del fallo |
 | `FailureReasonType` | enum? | InvalidCredentials, AccountLocked, IpBlocked, etc. |
 | `UserAgent` | string(500)? | User agent del navegador |
 
@@ -495,11 +495,11 @@ Task<(bool isLocked, DateTime? lockoutEnd, int failedAttempts)> GetAccountLockSt
 Ejecuta cada 1 hora:
 - Limpia refresh tokens expirados
 - Limpia bloqueos de IP expirados  
-- Limpia intentos de login > 30 d�as
+- Limpia intentos de login > 30 días
 
 ---
 
-## ?? Configuraci�n
+## ?? Configuración
 
 ### appsettings.json
 
@@ -607,11 +607,11 @@ curl -X POST https://localhost:5001/api/Authentication/login \
   "success": true,
   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
   "requires2FA": true,
-  "message": "C�digo de verificaci�n enviado a tu correo"
+  "message": "Código de verificación enviado a tu correo"
 }
 ```
 
-### 3. Verificar C�digo 2FA
+### 3. Verificar Código 2FA
 
 ```bash
 curl -X POST https://localhost:5001/api/Authentication/verify-2fa \
@@ -682,11 +682,11 @@ curl -X POST https://localhost:5001/api/Security/block-ip \
     "reason": "Actividad sospechosa detectada",
     "blackListReason": 2,
     "expiryDate": "2024-02-20T23:59:59Z",
-    "notes": "M�ltiples intentos de login fallidos"
+    "notes": "Múltiples intentos de login fallidos"
   }'
 ```
 
-### 7. Ver Logs de Auditor�a (Admin)
+### 7. Ver Logs de Auditoría (Admin)
 
 ```bash
 curl -X GET "https://localhost:5001/api/Authentication/audit-logs?pageNumber=1&pageSize=20&action=LOGIN_SUCCESS" \
@@ -697,47 +697,80 @@ curl -X GET "https://localhost:5001/api/Authentication/audit-logs?pageNumber=1&p
 
 ## ?? Seguridad Implementada
 
-### ? Caracter�sticas de Seguridad
+### ? Características de Seguridad
 
-1. **Refresh Token con Rotaci�n**
-   - Tokens de 7 d�as de duraci�n
-   - Rotaci�n autom�tica al renovar
-   - M�ximo 5 tokens activos por usuario
-   - Revocaci�n en cascada
+1. **Refresh Token con Rotación**
+   - Tokens de 7 días de duración
+   - Rotación automática al renovar
+   - Máximo 5 tokens activos por usuario
+   - Revocación en cascada
 
 2. **Rate Limiting por IP**
-   - M�ximo 5 intentos en 15 minutos
+   - Máximo 5 intentos en 15 minutos
    - Bloqueo temporal de 60 minutos
    - Tracking de todos los intentos
 
 3. **Black List de IPs**
    - Bloqueo manual de IPs sospechosas
-   - Bloqueo autom�tico tras 10 intentos fallidos
+   - Bloqueo automático tras 10 intentos fallidos
    - Bloqueos temporales o permanentes
 
 4. **Bloqueo de Cuentas**
    - Bloqueo tras 5 intentos fallidos
    - Lockout de 15 minutos
-   - Reseteo autom�tico de contadores
+   - Reseteo automático de contadores
 
-5. **Auditor�a Completa**
+5. **Auditoría Completa**
    - Todos los eventos registrados
    - IP y User-Agent capturados
-   - B�squeda por usuario, acci�n, fecha
+   - Búsqueda por usuario, acción, fecha
 
 6. **Background Jobs**
-   - Limpieza autom�tica de tokens expirados
+   - Limpieza automática de tokens expirados
    - Limpieza de bloqueos expirados
    - Limpieza de logs antiguos
 
 ---
 
-## ?? Notas T�cnicas
+## ?? Notas Técnicas
 
 ### Middleware Order
 
-El orden de los middlewares es **cr�tico**:
+El orden de los middlewares es **crítico**:
 
 ```csharp
 app.UseHealthChecks("/health");
-app* 
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+
+// ?? DEBE estar ANTES de Authentication
+app.UseMiddleware<IpBlockingMiddleware>();
+
+app.UseAuthentication();
+app.UseAuthorization();
+```
+
+### Migración de Base de Datos
+
+```bash
+# Crear migración
+dotnet ef migrations add AddSecurityFeatures --project src/Infrastructure --startup-project src/Web
+
+# Aplicar migración
+dotnet ef database update --project src/Infrastructure --startup-project src/Web
+```
+
+---
+
+## ?? Referencias
+
+- [ASP.NET Core Identity](https://docs.microsoft.com/en-us/aspnet/core/security/authentication/identity)
+- [JWT Bearer Authentication](https://docs.microsoft.com/en-us/aspnet/core/security/authentication/jwt-bearer)
+- [Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)
+- [CQRS Pattern](https://docs.microsoft.com/en-us/azure/architecture/patterns/cqrs)
+- [MediatR](https://github.com/jbogard/MediatR)
+
+---
+
+**Última actualización:** 17/02/2024  
+**Versión:** 2.0.0
