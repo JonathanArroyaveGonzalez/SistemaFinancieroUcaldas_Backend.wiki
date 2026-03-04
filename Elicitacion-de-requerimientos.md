@@ -282,6 +282,19 @@ CREATE TABLE fuente_uso (
 5.  Las validaciones de equilibrio y destinación deben implementarse
     **como reglas del sistema**.
 
+# 10 Requisitos Funcionales 
+| Módulo                               | Descripción                             | Funcionalidades Clave                                                                                           |
+| ------------------------------------ | --------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **1. Configuración del Presupuesto** | Estructura jerárquica del presupuesto   | Crear vigencias fiscales, definir niveles de clasificación (CICP), unidades ejecutoras, fuentes de financiación |
+| **2. Programación Presupuestal**     | Proyección y asignación de recursos     | Techos presupuestales, asignación inicial, reservas presupuestales                                              |
+| **3. Ingresos**                      | Gestión de todas las fuentes de ingreso | Proyección de ingresos, recaudo, transferencias, estampillas, derechos pecuniarios                              |
+| **4. Gastos/Compromisos**            | Ejecución del gasto                     | CDP, RP, Obligaciones, Pagos, compromisos presupuestales                                                        |
+| **5. Fondos Especiales**             | Gestión de fondos con autonomía         | Ingresos propios, transferencias al nivel central, ejecución independiente                                      |
+| **6. Reportes y Control**            | Seguimiento y fiscalización             | Ejecución presupuestal, informes al CUPEF, Contraloría, indicadores                                             |
+| **7. Modificaciones Presupuestales** | Traslados y adiciones                   | Modificaciones por resolución, traslados entre rubros, adiciones                                                |
+| **8. Cierre y Liquidación**          | Procesos de fin de vigencia             | Conciliación, saldos, disponibilidades para siguiente vigencia                                                  |
+
+
 ------------------------------------------------------------------------
 
 Documento técnico -- Sistema de Gestión Presupuestal\
